@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KalaSetu • Crafted by Hands. Inspired by Heritage.</title>
+  
+  <!-- Fonts matching Figma specifications -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pure JS QR Code Generator (Canvas/PNG compatible) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              cream: '#FAF7F2',
+              creamDark: '#F0E7DB',
+              creamAccent: '#EDE2D3',
+              terracotta: '#A64B32',
+              terracottaHover: '#8C3D27',
+              deepBrown: '#34251F',
+              sand: '#EEE5D9',
+              sandHover: '#E2D6C5',
+              sage: '#46634D',
+              muted: '#796A60',
+              border: '#E8DFD5'
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #34251F;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+    /* Smooth transitions */
+    .fade-in {
+      animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8C5B6;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A64B32;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#FAF7F2] text-[#34251F] antialiased selection:bg-[#A64B32] selection:text-white">
+
+  <!-- Top Announcement / Role Bar -->
+  <div class="bg-[#34251F] text-[#F1E7DB] text-xs py-2 px-4 border-b border-[#433129] relative z-50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="flex items-center space-x-2 text-center sm:text-left">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#A64B32] animate-pulse"></span>
+        <span class="font-normal text-[11px] sm:text-xs">DEMO DATA — Fictional artisans, customers, products and transactions. • A celebration of Indian craft</span>
+      </div>
+      <div class="flex items-center space-x-3 text-[11px]">
+        <button onclick="openVoiceAssistantModal()" class="px-2.5 py-0.5 rounded font-medium bg-[#46634D] hover:bg-[#38513e] text-white transition flex items-center space-x-1">
+          <span>🎙️</span>
+          <span>Voice Upload</span>
+        </button>
+        <span class="text-[#D8C5B6]">Switch Mode:</span>
+        <button onclick="switchView('discover')" id="roleBtn-customer" class="px-2 py-0.5 rounded font-medium bg-[#A64B32] text-white transition">Customer</button>
+        <button onclick="switchView('artisan-portal')" id="roleBtn-artisan" class="px-2 py-0.5 rounded font-medium text-[#D8C5B6] hover:text-white hover:bg-[#433129] transition">Artisan Portal</button>
+        <button onclick="switchView('admin-portal')" id="roleBtn-admin" class="px-2 py-0.5 rounded font-medium text-[#D8C5B6] hover:text-white hover:bg-[#433129] transition">Admin Portal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="bg-[#FAF7F2] border-b border-[#E8DFD5] sticky top-0 z-40 transition-shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+        
+        <!-- Logo -->
+        <div class="flex-shrink-0 cursor-pointer" onclick="switchView('discover')">
+          <div class="font-serif text-3xl font-normal text-[#A64B32] tracking-tight">KalaSetu</div>
+          <div class="text-[9px] font-semibold tracking-widest uppercase text-[#796A60] -mt-1">Crafted Connections</div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex-1 max-w-xl mx-4 hidden md:block">
+          <div class="relative">
+            <input type="text" id="globalSearchInput" onkeyup="handleSearch(event)" placeholder="Search for a craft, a story, an artisan, or state..." 
+                   class="w-full bg-[#F0EAE2] text-[#34251F] placeholder-[#796A60] text-sm rounded-full pl-11 pr-10 py-2.5 border border-transparent focus:border-[#A64B32] focus:bg-white focus:outline-none transition shadow-inner">
+            <svg class="w-4 h-4 text-[#796A60] absolute left-4 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <button onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-3 text-[#796A60] hover:text-[#34251F] text-xs">✕</button>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center space-x-4 sm:space-x-6 text-sm">
+          <!-- Wishlist -->
+          <button onclick="switchView('wishlist')" class="flex items-center space-x-1.5 text-[#34251F] hover:text-[#A64B32] transition group py-1">
+            <span class="text-base text-[#A64B32] group-hover:scale-110 transition-transform">♡</span>
+            <span class="hidden sm:inline font-medium">Wishlist</span>
+            <span id="wishlistCountBadge" class="bg-[#EEE5D9] text-[#34251F] text-[11px] font-semibold px-2 py-0.5 rounded-full">4</span>
+          </button>
+
+          <!-- Shopping Bag -->
+          <button onclick="switchView('bag')" class="flex items-center space-x-1.5 text-[#34251F] hover:text-[#A64B32] transition group py-1">
+            <svg class="w-4 h-4 text-[#A64B32] group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+            </svg>
+            <span class="hidden sm:inline font-medium">Bag</span>
+            <span id="bagCountBadge" class="bg-[#A64B32] text-white text-[11px] font-semibold px-2 py-0.5 rounded-full">2</span>
+          </button>
+
+          <!-- Orders / Account -->
+          <div class="relative group">
+            <button onclick="switchView('orders')" class="flex items-center space-x-1 text-[#34251F] hover:text-[#A64B32] font-medium py-1">
+              <span>Orders</span>
+              <span class="text-xs">▾</span>
+            </button>
+            <div class="absolute right-0 mt-2 w-48 bg-white border border-[#E8DFD5] rounded-xl shadow-lg py-2 hidden group-hover:block hover:block z-50">
+              <a href="javascript:void(0)" onclick="switchView('orders')" class="block px-4 py-2 text-xs text-[#34251F] hover:bg-[#FAF7F2] hover:text-[#A64B32]">Track Orders</a>
+              <a href="javascript:void(0)" onclick="switchView('reviews')" class="block px-4 py-2 text-xs text-[#34251F] hover:bg-[#FAF7F2] hover:text-[#A64B32]">Enquiries & Reviews</a>
+              <a href="javascript:void(0)" onclick="switchView('artisans')" class="block px-4 py-2 text-xs text-[#34251F] hover:bg-[#FAF7F2] hover:text-[#A64B32]">Meet 10 Artisans</a>
+              <hr class="my-1 border-[#E8DFD5]">
+              <a href="javascript:void(0)" onclick="switchView('artisan-portal')" class="block px-4 py-2 text-xs font-semibold text-[#A64B32] hover:bg-[#FAF7F2]">Meera Devi Studio Portal</a>
+              <a href="javascript:void(0)" onclick="switchView('admin-portal')" class="block px-4 py-2 text-xs font-semibold text-[#34251F] hover:bg-[#FAF7F2]">Marketplace Admin</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <nav class="flex items-center space-x-4 sm:space-x-8 overflow-x-auto no-scrollbar py-3 text-xs sm:text-[13px] border-t border-[#E8DFD5]/60 text-[#34251F]">
+        <button onclick="filterCategory('All')" class="category-tab font-semibold text-[#A64B32] whitespace-nowrap pb-1 border-b-2 border-[#A64B32] transition" data-category="All">Shop all</button>
+        <button onclick="filterCategory('Pottery')" class="category-tab text-[#796A60] hover:text-[#34251F] whitespace-nowrap pb-1 border-b-2 border-transparent transition" data-category="Pottery">Pottery</button>
+        <button onclick="filterCategory('Handloom')" class="category-tab text-[#796A60] hover:text-[#34251F] whitespace-nowrap pb-1 border-b-2 border-transparent transition" data-category="Handloom">Handloom</button>
+        <button onclick="filterCategory('Bamboo')" class="category-tab text-[#796A60] hover:text-[#34251F] whitespace-nowrap pb-1 border-b-2 border-transparent transition" data-category="Bamboo">Bamboo</button>
+        <button onclick="filterCategory('Wooden crafts')" class="category-tab text-[#796A60] hover:text-[#34251F] whitespace-nowrap pb-1 border-b-2 border-transparent transition" data-category="Wooden crafts">Wooden crafts</button>
+        <button onclick="filterCategory('Jewellery')" class="category-tab text-[#796A60] hover:text-[#34251F] whitespace-nowrap pb-1 border-b-2 border-transparent transition" data-category="Jewellery">Jewellery</button>
+        <button onclick="filterCategory('Traditional art')" class="category-tab text-[#796A60] hover:text-[#34251F] whitespace-nowrap pb-1 border-b-2 border-transparent transition" data-category="Traditional art">Traditional art</button>
+        <button onclick="switchView('artisans')" class="text-[#A64B32] hover:underline font-medium whitespace-nowrap ml-auto">Meet Makers ↗</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notification Toast -->
+  <div id="toastNotification" class="fixed bottom-6 right-6 bg-[#34251F] text-white px-5 py-3 rounded-xl shadow-2xl border border-[#A64B32] flex items-center space-x-3 transition transform translate-y-24 opacity-0 z-50">
+    <span id="toastIcon" class="text-[#A64B32] text-lg">✓</span>
+    <span id="toastMsg" class="text-sm font-medium">Added to bag</span>
+  </div>
+
+  <!-- MAIN APPLICATION CONTENT CONTAINER -->
+  <main class="flex-grow">
+    
+    <!-- ========================================== -->
+    <!-- VIEW 1: CUSTOMER DISCOVER (HOME) -->
+    <!-- ========================================== -->
+    <section id="view-discover" class="view-panel fade-in">
+      
+      <!-- Hero Section -->
+      <div class="bg-[#F0E7DB] relative overflow-hidden border-b border-[#E8DFD5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <!-- Left Editorial Text -->
+            <div class="lg:col-span-6 z-10 space-y-4">
+              <span class="inline-block text-[#A64B32] font-semibold text-xs tracking-wider uppercase">Indian Handmade. Human Connection.</span>
+              <h1 class="font-serif text-4xl sm:text-5xl lg:text-[54px] font-normal leading-[1.15] text-[#34251F]">
+                Objects with a soul.<br>
+                <span class="italic text-[#A64B32]">Stories worth keeping.</span>
+              </h1>
+              <p class="font-serif text-lg text-[#A64B32]">Crafted by Hands. Inspired by Heritage.</p>
+              <p class="text-[#796A60] text-sm sm:text-base max-w-lg leading-relaxed">
+                Discover extraordinary crafts, made slowly and thoughtfully by independent artisans across India.
+              </p>
+              <div class="flex flex-wrap items-center gap-4 pt-4">
+                <button onclick="switchView('catalog')" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium text-sm px-7 py-3 rounded-lg shadow-sm transition active:scale-95">
+                  Explore the collection
+                </button>
+                <button onclick="switchView('artisans')" class="text-[#34251F] hover:text-[#A64B32] font-medium text-sm px-4 py-3 flex items-center space-x-1.5 transition">
+                  <span>Meet the makers</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Hero Image -->
+            <div class="lg:col-span-6 relative">
+              <div class="relative rounded-2xl overflow-hidden shadow-xl aspect-[4/3] max-w-xl mx-auto border-4 border-white/60">
+                <img src="assets/hero-hands.png" alt="Hands shaping pottery" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-4 right-4 text-white text-xs bg-black/40 backdrop-blur-sm p-3 rounded-lg">
+                  <p class="font-serif text-sm">Meera Devi shaping clay at her Jaipur workshop</p>
+                  <p class="text-[10px] text-white/80">Rajasthan • Preserving a 12-year tradition</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Marketplace Promises Bar -->
+      <div class="bg-[#EFE7DC] border-b border-[#E8DFD5] py-4 text-[#34251F]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center sm:text-left text-xs sm:text-sm font-medium">
+            <div class="flex items-center justify-center sm:justify-start space-x-2">
+              <span class="text-[#A64B32]">✦</span>
+              <span>Handmade, not mass-made</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start space-x-2">
+              <span class="text-[#A64B32]">✦</span>
+              <span>Direct from the artisan</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start space-x-2">
+              <span class="text-[#A64B32]">✦</span>
+              <span>Thoughtful, secure delivery</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start space-x-2">
+              <span class="text-[#A64B32]">✦</span>
+              <span>Craft that gives back</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Showcase -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="flex flex-col sm:flex-row justify-between items-baseline mb-8 gap-2">
+          <h2 class="font-serif text-3xl text-[#34251F]">A world of craft, waiting to be discovered</h2>
+          <button onclick="switchView('catalog')" class="text-xs font-semibold text-[#A64B32] hover:underline uppercase tracking-wider">
+            Shop all 30 crafts →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <!-- Pottery -->
+          <div onclick="filterCategory('Pottery')" class="group cursor-pointer">
+            <div class="aspect-square rounded-xl overflow-hidden bg-white shadow-sm border border-[#E8DFD5] relative group-hover:shadow-md transition">
+              <img src="assets/pottery-vase.png" alt="Pottery" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+            <p class="font-medium text-sm text-[#34251F] mt-2 group-hover:text-[#A64B32] transition">Pottery</p>
+            <p class="text-[11px] text-[#796A60]">5 creations</p>
+          </div>
+
+          <!-- Handloom -->
+          <div onclick="filterCategory('Handloom')" class="group cursor-pointer">
+            <div class="aspect-square rounded-xl overflow-hidden bg-white shadow-sm border border-[#E8DFD5] relative group-hover:shadow-md transition">
+              <img src="assets/handloom-stole.png" alt="Handloom" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+            <p class="font-medium text-sm text-[#34251F] mt-2 group-hover:text-[#A64B32] transition">Handloom</p>
+            <p class="text-[11px] text-[#796A60]">5 creations</p>
+          </div>
+
+          <!-- Bamboo -->
+          <div onclick="filterCategory('Bamboo')" class="group cursor-pointer">
+            <div class="aspect-square rounded-xl overflow-hidden bg-white shadow-sm border border-[#E8DFD5] relative group-hover:shadow-md transition">
+              <img src="assets/bamboo-basket.png" alt="Bamboo" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+            <p class="font-medium text-sm text-[#34251F] mt-2 group-hover:text-[#A64B32] transition">Bamboo</p>
+            <p class="text-[11px] text-[#796A60]">5 creations</p>
+          </div>
+
+          <!-- Wooden Crafts -->
+          <div onclick="filterCategory('Wooden crafts')" class="group cursor-pointer">
+            <div class="aspect-square rounded-xl overflow-hidden bg-white shadow-sm border border-[#E8DFD5] relative group-hover:shadow-md transition">
+              <img src="assets/wooden-crafts.png" alt="Wooden crafts" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+            <p class="font-medium text-sm text-[#34251F] mt-2 group-hover:text-[#A64B32] transition">Wooden crafts</p>
+            <p class="text-[11px] text-[#796A60]">5 creations</p>
+          </div>
+
+          <!-- Jewellery -->
+          <div onclick="filterCategory('Jewellery')" class="group cursor-pointer">
+            <div class="aspect-square rounded-xl overflow-hidden bg-white shadow-sm border border-[#E8DFD5] relative group-hover:shadow-md transition">
+              <img src="assets/jewellery-dhokra.png" alt="Jewellery" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+            <p class="font-medium text-sm text-[#34251F] mt-2 group-hover:text-[#A64B32] transition">Jewellery</p>
+            <p class="text-[11px] text-[#796A60]">5 creations</p>
+          </div>
+
+          <!-- Traditional Art -->
+          <div onclick="filterCategory('Traditional art')" class="group cursor-pointer">
+            <div class="aspect-square rounded-xl overflow-hidden bg-white shadow-sm border border-[#E8DFD5] relative group-hover:shadow-md transition">
+              <img src="assets/traditional-art.png" alt="Traditional art" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+            <p class="font-medium text-sm text-[#34251F] mt-2 group-hover:text-[#A64B32] transition">Traditional art</p>
+            <p class="text-[11px] text-[#796A60]">5 creations</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Crafts (From Figma) -->
+      <div class="bg-[#FAF7F2] py-12 border-t border-[#E8DFD5]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row justify-between items-baseline mb-8">
+            <div>
+              <h2 class="font-serif text-3xl text-[#34251F]">Made by hand. Chosen with heart.</h2>
+              <p class="text-sm text-[#796A60] mt-1">Small-batch pieces for a more meaningful everyday.</p>
+            </div>
+            <button onclick="switchView('catalog')" class="text-sm text-[#A64B32] hover:underline font-medium mt-2 sm:mt-0">
+              View all 30 crafts →
+            </button>
+          </div>
+
+          <!-- Product Grid: 4 Highlighted Items from Figma -->
+          <div id="featuredProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Dynamically populated from JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Meet The Maker Editorial Banner -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="bg-[#EDE2D3] rounded-2xl overflow-hidden border border-[#E8DFD5] shadow-sm grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-5 h-72 lg:h-auto min-h-[380px] relative">
+            <img src="assets/meera-studio.png" alt="Meera Devi in studio" class="w-full h-full object-cover">
+            <div class="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm text-white px-3 py-1.5 rounded-lg text-xs">
+              Meera Devi • Master Potter
+            </div>
+          </div>
+          <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center space-y-4">
+            <span class="text-xs font-semibold text-[#A64B32] tracking-wider uppercase">The Hands Behind the Craft</span>
+            <blockquote class="font-serif text-2xl sm:text-3xl text-[#34251F] leading-snug">
+              “Every piece carries a little of the place I call home.”
+            </blockquote>
+            <p class="font-medium text-sm text-[#34251F]">Meera Devi / Pottery artisan, Rajasthan</p>
+            <p class="text-[#796A60] text-sm leading-relaxed max-w-xl">
+              From her courtyard studio in Jaipur, Meera turns local stoneware clay on the wheel, decorating each vase with delicate hand-painted indigo patterns that reflect quiet centuries of wisdom.
+            </p>
+            <div class="pt-4">
+              <button onclick="openArtisanStory('meera')" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium text-sm px-6 py-3 rounded-lg shadow-sm transition active:scale-95">
+                Discover Meera’s story
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Artisan Invitation Callout -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div class="bg-[#A64B32] rounded-2xl p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
+          <div class="space-y-2">
+            <h3 class="font-serif text-2xl sm:text-3xl font-normal">Your craft deserves a bigger world.</h3>
+            <p class="text-xs sm:text-sm text-[#F6DED2] max-w-xl">Join a community where your hands, your heritage and your story matter. Direct fair compensation with zero middlemen.</p>
+          </div>
+          <button onclick="switchView('artisan-portal')" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] font-medium text-sm px-7 py-3 rounded-lg whitespace-nowrap transition active:scale-95 shadow">
+            Become an artisan
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: ALL 30 CRAFTS (CATALOG) -->
+    <!-- ========================================== -->
+    <section id="view-catalog" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Breadcrumb & Header -->
+        <div class="mb-6">
+          <nav class="text-xs text-[#796A60] mb-2">
+            <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+            <span class="text-[#34251F] font-medium">Shop all crafts</span>
+          </nav>
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-2">
+            <div>
+              <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">Extraordinary, by hand.</h1>
+              <p class="text-xs sm:text-sm text-[#796A60] mt-1">30 objects. 10 makers. Countless stories. · DEMO DATA</p>
+            </div>
+            <div id="resultsCountText" class="text-xs text-[#796A60]">Showing 30 crafts</div>
+          </div>
+        </div>
+
+        <!-- Filter & Sort Bar -->
+        <div class="bg-white p-4 rounded-xl border border-[#E8DFD5] shadow-sm mb-8 flex flex-wrap gap-4 items-center justify-between">
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            
+            <!-- Category Filter -->
+            <select id="filterCategorySelect" onchange="applyFilters()" class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              <option value="All">All crafts (30)</option>
+              <option value="Pottery">Pottery</option>
+              <option value="Handloom">Handloom</option>
+              <option value="Bamboo">Bamboo</option>
+              <option value="Wooden crafts">Wooden crafts</option>
+              <option value="Jewellery">Jewellery</option>
+              <option value="Traditional art">Traditional art</option>
+            </select>
+
+            <!-- State Filter -->
+            <select id="filterStateSelect" onchange="applyFilters()" class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              <option value="All">All States (10)</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Assam">Assam</option>
+              <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Bihar">Bihar</option>
+              <option value="Odisha">Odisha</option>
+            </select>
+
+            <!-- Price Filter -->
+            <select id="filterPriceSelect" onchange="applyFilters()" class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              <option value="All">Any Price</option>
+              <option value="0-1000">₹0 – ₹1,000</option>
+              <option value="1000-2000">₹1,000 – ₹2,000</option>
+              <option value="2000-3000">₹2,000 – ₹3,000</option>
+              <option value="3000-6000">₹3,000+</option>
+            </select>
+
+            <!-- Rating Filter -->
+            <select id="filterRatingSelect" onchange="applyFilters()" class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              <option value="All">All Ratings</option>
+              <option value="4.8">4.8★ & above</option>
+              <option value="4.9">4.9★ & above</option>
+            </select>
+
+            <button onclick="resetFilters()" class="text-[#A64B32] hover:underline px-2 py-1 text-xs">Reset</button>
+          </div>
+
+          <!-- Sort Select -->
+          <div class="flex items-center space-x-2 text-xs">
+            <span class="text-[#796A60]">Sort:</span>
+            <select id="sortSelect" onchange="applyFilters()" class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              <option value="recommended">Recommended</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating-desc">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Catalog Products Grid -->
+        <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Populated by JS -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: PRODUCT DETAIL VIEW -->
+    <!-- ========================================== -->
+    <section id="view-product-detail" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Breadcrumbs -->
+        <nav class="text-xs text-[#796A60] mb-6">
+          <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+          <span class="cursor-pointer hover:underline" onclick="switchView('catalog')">Crafts</span> / 
+          <span id="pdpBreadcrumbCategory" class="cursor-pointer hover:underline" onclick="filterCategory(this.innerText)">Pottery</span> / 
+          <span id="pdpBreadcrumbTitle" class="text-[#34251F] font-medium">Indigo bloom vase</span>
+        </nav>
+
+        <!-- Product Presentation -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          
+          <!-- Image Gallery Column -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="aspect-[4/3] bg-white rounded-2xl overflow-hidden border border-[#E8DFD5] shadow-sm relative">
+              <img id="pdpMainImage" src="assets/pottery-vase.png" alt="Product detail" class="w-full h-full object-cover">
+              <span id="pdpCategoryBadge" class="absolute top-4 left-4 bg-[#34251F]/80 backdrop-blur-sm text-white text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded">
+                Pottery
+              </span>
+            </div>
+            
+            <!-- Thumbnails matching Figma -->
+            <div class="grid grid-cols-4 gap-3">
+              <div onclick="selectPdpImage(0)" class="aspect-square rounded-xl overflow-hidden border-2 border-[#A64B32] cursor-pointer bg-white">
+                <img id="pdpThumb0" src="assets/pottery-vase.png" class="w-full h-full object-cover">
+              </div>
+              <div onclick="selectPdpImage(1)" class="aspect-square rounded-xl overflow-hidden border border-[#E8DFD5] cursor-pointer bg-white opacity-80 hover:opacity-100 transition">
+                <img id="pdpThumb1" src="assets/hero-hands.png" class="w-full h-full object-cover">
+              </div>
+              <div onclick="selectPdpImage(2)" class="aspect-square rounded-xl overflow-hidden border border-[#E8DFD5] cursor-pointer bg-white opacity-80 hover:opacity-100 transition">
+                <img id="pdpThumb2" src="assets/meera-studio.png" class="w-full h-full object-cover">
+              </div>
+              <div onclick="selectPdpImage(3)" class="aspect-square rounded-xl overflow-hidden border border-[#E8DFD5] cursor-pointer bg-white opacity-80 hover:opacity-100 transition">
+                <img id="pdpThumb3" src="assets/pottery-vase.png" class="w-full h-full object-cover filter contrast-125">
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Buy Box Column -->
+          <div class="lg:col-span-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span id="pdpMakerLocation" class="text-xs font-semibold text-[#A64B32] uppercase tracking-wider">
+                  MEERA DEVI · JAIPUR, RAJASTHAN
+                </span>
+                <span id="pdpRating" class="inline-flex items-center text-xs font-semibold text-[#46634D] bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-[#46634D]/20">
+                  ★ 4.9 artisan rating
+                </span>
+              </div>
+
+              <h1 id="pdpTitle" class="font-serif text-3xl sm:text-4xl text-[#34251F]">
+                Indigo bloom vase
+              </h1>
+
+              <div class="flex items-baseline space-x-3">
+                <span id="pdpPrice" class="text-3xl font-bold text-[#34251F]">₹1,850</span>
+                <span class="text-xs text-[#796A60]">Inclusive of all taxes · Free delivery</span>
+              </div>
+
+              <p id="pdpDescription" class="text-sm text-[#796A60] leading-relaxed">
+                Wheel-thrown stoneware, painted with indigo florals. An authentic small-batch piece crafted with locally harvested Rajasthan clay and cured over three days.
+              </p>
+
+              <!-- Specs Table -->
+              <div class="bg-white p-4 rounded-xl border border-[#E8DFD5] text-xs space-y-2">
+                <div class="flex justify-between border-b border-[#E8DFD5]/60 pb-2">
+                  <span class="text-[#796A60]">Finish</span>
+                  <span id="pdpFinish" class="font-medium text-[#34251F]">Indigo on ivory glaze</span>
+                </div>
+                <div class="flex justify-between border-b border-[#E8DFD5]/60 pb-2">
+                  <span class="text-[#796A60]">Dimensions</span>
+                  <span id="pdpDimensions" class="font-medium text-[#34251F]">18 cm high × 14 cm dia</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#796A60]">Batch Dispatch</span>
+                  <span class="font-medium text-[#46634D]">Ships in 24–48 hours</span>
+                </div>
+              </div>
+
+              <!-- Quantity and Add to Bag Actions -->
+              <div class="pt-4 flex flex-wrap items-center gap-3">
+                <div class="flex items-center border border-[#E8DFD5] bg-white rounded-lg px-3 py-2 text-sm">
+                  <button onclick="decrementPdpQty()" class="text-[#796A60] hover:text-[#34251F] px-2 font-bold">−</button>
+                  <span id="pdpQty" class="px-3 font-semibold text-[#34251F]">1</span>
+                  <button onclick="incrementPdpQty()" class="text-[#796A60] hover:text-[#34251F] px-2 font-bold">+</button>
+                </div>
+
+                <button onclick="addCurrentPdpToBag()" class="flex-1 bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium text-sm py-3.5 px-6 rounded-lg shadow transition active:scale-95 flex items-center justify-center space-x-2">
+                  <span>Add to bag</span>
+                  <span>•</span>
+                  <span id="pdpBtnTotal">₹1,850</span>
+                </button>
+
+                <button onclick="toggleCurrentPdpWishlist()" id="pdpWishlistBtn" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] p-3.5 rounded-lg transition active:scale-95">
+                  ♡
+                </button>
+              </div>
+
+              <!-- Trust Highlights & Digital Craft Passport Link -->
+              <div class="pt-4 space-y-3 border-t border-[#E8DFD5]">
+                <div class="text-xs text-[#796A60] flex items-center justify-between">
+                  <span>🔒 Secure UPI & Card payments</span>
+                  <span>📦 Carefully packed</span>
+                  <span>🤝 7-day transit support</span>
+                </div>
+                <div class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-xl p-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-semibold text-[#34251F]">Digital Craft Passport</p>
+                    <p id="pdpPassportIdLabel" class="text-[11px] font-mono text-[#796A60]">KSP-2026-0001</p>
+                  </div>
+                  <button id="pdpPassportBtn" class="bg-[#46634D] hover:bg-[#38513e] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition whitespace-nowrap">
+                    View Craft Passport & QR →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Artisan Note Prompt -->
+            <div class="bg-[#EDE2D3]/60 p-4 rounded-xl border border-[#E8DFD5] flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-[#34251F]">Have questions about this piece?</p>
+                <p class="text-[11px] text-[#796A60]">Direct message Meera Devi regarding customization</p>
+              </div>
+              <button onclick="openArtisanChat('Meera Devi')" class="text-xs font-semibold text-[#A64B32] hover:underline whitespace-nowrap">
+                Ask Maker →
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Craft Details Accordion / Tabs -->
+        <div class="mt-16 bg-white rounded-2xl border border-[#E8DFD5] p-6 sm:p-8 shadow-sm">
+          <h3 class="font-serif text-2xl text-[#34251F] mb-6">The details that make it yours</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+            <div>
+              <p class="text-xs font-semibold tracking-wider text-[#A64B32] uppercase mb-2">Material & Process</p>
+              <p class="text-[#796A60] text-xs sm:text-sm leading-relaxed">
+                Locally sourced stoneware clay. Thrown on a manual pottery wheel, allowed to dry under Rajasthan sunlight, and kiln-fired to 1200°C for durability and authentic vitrification.
+              </p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold tracking-wider text-[#A64B32] uppercase mb-2">Care & Character</p>
+              <p class="text-[#796A60] text-xs sm:text-sm leading-relaxed">
+                Wipe gently with a soft, damp cloth. Due to the handmade nature of the glaze, minor brushwork variations and micro-textures celebrate the maker’s touch.
+              </p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold tracking-wider text-[#A64B32] uppercase mb-2">Shipping & Returns</p>
+              <p class="text-[#796A60] text-xs sm:text-sm leading-relaxed">
+                Delivery across India in 5–7 days. Every shipment is packaged using eco-friendly honeycomb wrap. Easy replacement if transit damage is reported within 48 hours.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verified Customer Reviews Section (From Figma) -->
+        <div class="mt-12">
+          <div class="flex justify-between items-baseline mb-6">
+            <h3 class="font-serif text-2xl text-[#34251F]">Loved in real homes. Shared in their words.</h3>
+            <button onclick="switchView('reviews')" class="text-xs font-semibold text-[#A64B32] hover:underline">Write a review →</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Review 1 -->
+            <div class="bg-white p-6 rounded-xl border border-[#E8DFD5] shadow-sm space-y-3">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-[#46634D] font-medium">★★★★★ · Verified demo purchase</span>
+                <span class="text-[#796A60]">Nov 2026</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[#34251F] leading-relaxed">
+                “The indigo brushwork is lovely. It feels sturdy, and the neck is shaped gracefully to hold our fresh monsoon jasmine twigs. Truly delighted!”
+              </p>
+              <p class="text-[11px] font-medium text-[#796A60]">Priya Menon · Bengaluru</p>
+            </div>
+
+            <!-- Review 2 -->
+            <div class="bg-white p-6 rounded-xl border border-[#E8DFD5] shadow-sm space-y-3">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-[#46634D] font-medium">★★★★★ · Verified demo purchase</span>
+                <span class="text-[#796A60]">Nov 2026</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[#34251F] leading-relaxed">
+                “A beautiful addition to our reading corner. The handmade weight and earthy unglazed bottom reveal how much care was put into this creation.”
+              </p>
+              <p class="text-[11px] font-medium text-[#796A60]">Aarav Sharma · New Delhi</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: MEET 10 ARTISANS -->
+    <!-- ========================================== -->
+    <section id="view-artisans" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+          <nav class="text-xs text-[#796A60] mb-2">
+            <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+            <span class="text-[#34251F] font-medium">Meet our artisans</span>
+          </nav>
+          <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">A nation of stories. Ten extraordinary makers.</h1>
+          <p class="text-xs sm:text-sm text-[#796A60] mt-1">Meet our verified artisan community · 10 states · Preserving living traditions</p>
+        </div>
+
+        <!-- 10 Artisans Grid -->
+        <div id="artisansGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated by JS -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 5: ARTISAN STORY (MEERA DEVI) -->
+    <!-- ========================================== -->
+    <section id="view-artisan-story" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <nav class="text-xs text-[#796A60] mb-6">
+          <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+          <span class="cursor-pointer hover:underline" onclick="switchView('artisans')">Artisans</span> / 
+          <span id="storyArtisanName" class="text-[#34251F] font-medium">Meera Devi</span>
+        </nav>
+
+        <div class="bg-white rounded-2xl border border-[#E8DFD5] overflow-hidden shadow-sm">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            
+            <div class="lg:col-span-5 h-80 lg:h-auto min-h-[440px] relative">
+              <img id="storyHeroImg" src="assets/meera-studio.png" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+              <div class="absolute bottom-6 left-6 right-6 text-white">
+                <span id="storyState" class="text-xs font-semibold uppercase tracking-wider text-[#F6DED2]">Rajasthan</span>
+                <h2 id="storyHeading" class="font-serif text-3xl font-normal mt-1">Meera Devi</h2>
+                <p id="storyCraft" class="text-xs text-white/90">Wheel-thrown pottery • Jaipur</p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between space-y-6">
+              <div class="space-y-4">
+                <span class="text-xs font-semibold text-[#A64B32] uppercase tracking-wider">Meet the Maker</span>
+                <h3 class="font-serif text-3xl sm:text-4xl text-[#34251F]">A life shaped by clay.</h3>
+                <p class="text-sm text-[#796A60] leading-relaxed">
+                  From her courtyard studio in Jaipur, Meera turns local stoneware clay on the manual wheel. She learned from her grandmother and now crafts pieces that blend timeless terracotta hues with serene indigo accents.
+                </p>
+
+                <!-- Stats summary from Figma -->
+                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-b border-[#E8DFD5] py-4 text-center sm:text-left">
+                  <div>
+                    <p class="font-serif text-2xl font-bold text-[#34251F]">12 yrs</p>
+                    <p class="text-[11px] text-[#796A60]">of craft dedication</p>
+                  </div>
+                  <div>
+                    <p class="font-serif text-2xl font-bold text-[#34251F]">5</p>
+                    <p class="text-[11px] text-[#796A60]">original pieces</p>
+                  </div>
+                  <div>
+                    <p class="font-serif text-2xl font-bold text-[#46634D]">★ 4.9</p>
+                    <p class="text-[11px] text-[#796A60]">artisan rating</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <button onclick="filterCategory('Pottery')" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs sm:text-sm font-medium px-6 py-3 rounded-lg transition">
+                  Shop Meera’s Collection
+                </button>
+                <button onclick="openArtisanChat('Meera Devi')" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] text-xs sm:text-sm font-medium px-6 py-3 rounded-lg transition">
+                  Ask Meera a Question →
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Studio Note (From Figma) -->
+        <div class="mt-8 bg-[#FAF7F2] border border-[#E8DFD5] p-6 sm:p-8 rounded-2xl">
+          <h4 class="font-serif text-xl text-[#34251F] mb-2">A note from the studio</h4>
+          <blockquote class="italic text-sm text-[#796A60]">
+            “No two brushstrokes are the same. That is how you know a human being poured their time and heart into what sits on your table.”
+          </blockquote>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 6: WISHLIST -->
+    <!-- ========================================== -->
+    <section id="view-wishlist" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+          <nav class="text-xs text-[#796A60] mb-2">
+            <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+            <span class="text-[#34251F] font-medium">Wishlist</span>
+          </nav>
+          <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">Your collection of favourites</h1>
+          <p id="wishlistSubtitle" class="text-xs sm:text-sm text-[#796A60] mt-1">4 saved pieces, each with a story worth coming back to.</p>
+        </div>
+
+        <!-- Wishlist Items Grid -->
+        <div id="wishlistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="emptyWishlistState" class="hidden text-center py-16 bg-white rounded-2xl border border-[#E8DFD5] p-8">
+          <p class="font-serif text-2xl text-[#34251F] mb-2">Your wishlist is empty</p>
+          <p class="text-xs text-[#796A60] mb-6">Explore our curated crafts and save pieces you love.</p>
+          <button onclick="switchView('catalog')" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-medium px-6 py-2.5 rounded-lg transition">
+            Explore Crafts
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 7: SHOPPING BAG (CART) -->
+    <!-- ========================================== -->
+    <section id="view-bag" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+          <nav class="text-xs text-[#796A60] mb-2">
+            <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+            <span class="text-[#34251F] font-medium">Shopping Bag</span>
+          </nav>
+          <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">Your shopping bag</h1>
+          <p id="bagSubtitle" class="text-xs sm:text-sm text-[#796A60] mt-1">Two handcrafted pieces. Two independent makers. One meaningful connection.</p>
+        </div>
+
+        <div id="bagContentWrapper" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Bag Items List -->
+          <div class="lg:col-span-8 space-y-4" id="bagItemsList">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Order Summary Card -->
+          <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-4 sticky top-28">
+            <h3 class="font-serif text-xl text-[#34251F]">Order summary</h3>
+            
+            <div class="space-y-3 text-xs text-[#796A60] border-b border-[#E8DFD5] pb-4">
+              <div class="flex justify-between">
+                <span>Subtotal</span>
+                <span id="bagSubtotal" class="font-semibold text-[#34251F]">₹4,250</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Shipping</span>
+                <span class="font-semibold text-[#46634D]">FREE</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Taxes</span>
+                <span class="font-semibold text-[#34251F]">Included</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-baseline pt-1">
+              <span class="text-sm font-semibold text-[#34251F]">Total</span>
+              <span id="bagTotal" class="font-serif text-2xl font-bold text-[#34251F]">₹4,250</span>
+            </div>
+
+            <button onclick="switchView('checkout')" class="w-full bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium text-sm py-3.5 rounded-lg shadow transition active:scale-95 text-center block">
+              Proceed to checkout
+            </button>
+
+            <!-- Social Impact Note -->
+            <div class="bg-[#FAF7F2] p-3.5 rounded-xl border border-[#E8DFD5] text-[11px] text-[#796A60] space-y-1">
+              <p class="font-semibold text-[#34251F]">A little care goes a long way</p>
+              <p>Every order directly supports an independent artisan and their family. Your piece is crafted with purpose and packed plastic-free.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Empty Bag State -->
+        <div id="emptyBagState" class="hidden text-center py-16 bg-white rounded-2xl border border-[#E8DFD5] p-8">
+          <p class="font-serif text-2xl text-[#34251F] mb-2">Your shopping bag is empty</p>
+          <p class="text-xs text-[#796A60] mb-6">Explore our curated collection of 30 handcrafted pieces.</p>
+          <button onclick="switchView('catalog')" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-medium px-6 py-2.5 rounded-lg transition">
+            Explore Crafts
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 8: SECURE CHECKOUT -->
+    <!-- ========================================== -->
+    <section id="view-checkout" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+          <nav class="text-xs text-[#796A60] mb-2">
+            <span class="cursor-pointer hover:underline" onclick="switchView('bag')">Bag</span> / 
+            <span class="text-[#34251F] font-medium">Checkout</span>
+          </nav>
+          <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">A thoughtful purchase, securely made.</h1>
+          
+          <!-- Steps Tracker matching Figma -->
+          <div class="flex items-center space-x-2 text-xs text-[#796A60] mt-2 font-medium">
+            <span class="text-[#46634D]">1 Bag</span>
+            <span>—</span>
+            <span class="text-[#A64B32] font-semibold">2 Delivery & payment</span>
+            <span>—</span>
+            <span>3 Confirmation</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Checkout Form -->
+          <div class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-6">
+            <h3 class="font-serif text-2xl text-[#34251F]">Delivery details</h3>
+            
+            <form id="checkoutForm" onsubmit="handlePlaceOrder(event)" class="space-y-4 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[#796A60] mb-1 font-medium">Full name</label>
+                  <input type="text" id="chkName" required value="Priya Menon" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+                </div>
+                <div>
+                  <label class="block text-[#796A60] mb-1 font-medium">Mobile number</label>
+                  <input type="tel" id="chkPhone" required value="+91 98765 43210" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[#796A60] mb-1 font-medium">Email address</label>
+                <input type="email" id="chkEmail" required value="priya.menon@example.com" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              </div>
+
+              <div>
+                <label class="block text-[#796A60] mb-1 font-medium">Address</label>
+                <input type="text" id="chkAddress" required value="42, Sampige Road, Malleswaram" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-[#796A60] mb-1 font-medium">City</label>
+                  <input type="text" id="chkCity" required value="Bengaluru" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+                </div>
+                <div>
+                  <label class="block text-[#796A60] mb-1 font-medium">State</label>
+                  <select id="chkState" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+                    <option value="Karnataka" selected>Karnataka</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[#796A60] mb-1 font-medium">PIN code</label>
+                  <input type="text" id="chkZip" required value="560003" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+                </div>
+              </div>
+
+              <!-- Payment Method Section -->
+              <div class="pt-6 border-t border-[#E8DFD5]">
+                <h4 class="font-serif text-xl text-[#34251F] mb-3">Payment method</h4>
+                
+                <div class="space-y-3">
+                  <!-- UPI Option -->
+                  <label class="block p-4 rounded-xl border-2 border-[#A64B32] bg-[#FAF7F2] cursor-pointer">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-2">
+                        <input type="radio" name="paymentMethod" value="UPI" checked class="text-[#A64B32] focus:ring-0">
+                        <span class="font-semibold text-[#34251F] text-xs">UPI (Google Pay / PhonePe / Paytm / BHIM)</span>
+                      </div>
+                      <span class="text-[11px] text-[#46634D] font-medium">Instant & Free</span>
+                    </div>
+                    <p class="text-[11px] text-[#796A60] mt-1 pl-5">Pay securely using any UPI app. Demo only — no real funds will be deducted.</p>
+                  </label>
+
+                  <!-- Card Option -->
+                  <label class="block p-4 rounded-xl border border-[#E8DFD5] bg-white hover:bg-[#FAF7F2] cursor-pointer transition">
+                    <div class="flex items-center space-x-2">
+                      <input type="radio" name="paymentMethod" value="Card" class="text-[#A64B32] focus:ring-0">
+                      <span class="font-medium text-[#34251F] text-xs">Credit / Debit Card (Visa, MasterCard, RuPay)</span>
+                    </div>
+                  </label>
+
+                  <!-- Net Banking Option -->
+                  <label class="block p-4 rounded-xl border border-[#E8DFD5] bg-white hover:bg-[#FAF7F2] cursor-pointer transition">
+                    <div class="flex items-center space-x-2">
+                      <input type="radio" name="paymentMethod" value="NetBanking" class="text-[#A64B32] focus:ring-0">
+                      <span class="font-medium text-[#34251F] text-xs">Net Banking</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="pt-4">
+                <button type="submit" class="w-full bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium text-sm py-3.5 rounded-lg shadow transition active:scale-95">
+                  Confirm and Place Demo Order
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Checkout Order Summary -->
+          <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-4">
+            <h3 class="font-serif text-xl text-[#34251F]">Order summary</h3>
+            
+            <div id="checkoutSummaryItems" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="space-y-2 text-xs text-[#796A60] border-t border-[#E8DFD5] pt-4">
+              <div class="flex justify-between">
+                <span>Subtotal</span>
+                <span id="checkoutSubtotal" class="font-semibold text-[#34251F]">₹4,250</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Shipping</span>
+                <span class="font-semibold text-[#46634D]">FREE</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Taxes</span>
+                <span class="font-semibold text-[#34251F]">Included</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-baseline border-t border-[#E8DFD5] pt-3">
+              <span class="text-sm font-semibold text-[#34251F]">Total</span>
+              <span id="checkoutTotal" class="font-serif text-2xl font-bold text-[#34251F]">₹4,250</span>
+            </div>
+
+            <p class="text-[11px] text-[#796A60] leading-tight pt-2">
+              By placing this demo order, you agree to KalaSetu’s terms of service and celebrate authentic craft.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 9: ORDERS & TRACKING -->
+    <!-- ========================================== -->
+    <section id="view-orders" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+          <nav class="text-xs text-[#796A60] mb-2">
+            <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+            <span class="text-[#34251F] font-medium">Order tracking</span>
+          </nav>
+          <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">Your pieces are on their way.</h1>
+          <p class="text-xs sm:text-sm text-[#796A60] mt-1">Order <span class="font-mono text-[#34251F]">KS-2026-1015</span> · Placed 23 Nov 2026 · DEMO DATA</p>
+        </div>
+
+        <!-- Tracking Timeline Box -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DFD5] shadow-sm mb-8 space-y-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#46634D] bg-[#46634D]/10 px-2.5 py-1 rounded">SHIPPED</span>
+              <h2 class="font-serif text-2xl sm:text-3xl text-[#34251F] mt-2">Arriving by Saturday, 28 November</h2>
+            </div>
+            <div class="text-xs text-[#796A60]">
+              Courier: <span class="font-medium text-[#34251F]">BlueDart Express (AWB: KSD-1015-IN)</span>
+            </div>
+          </div>
+
+          <!-- Timeline Steps from Figma -->
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 pt-4">
+            <!-- Step 1 -->
+            <div class="bg-[#FAF7F2] border border-[#46634D] p-3 rounded-xl">
+              <span class="text-xs font-semibold text-[#46634D]">✓ Order placed</span>
+              <p class="text-[11px] text-[#796A60] mt-1">23 Nov · 10:42</p>
+            </div>
+            <!-- Step 2 -->
+            <div class="bg-[#FAF7F2] border border-[#46634D] p-3 rounded-xl">
+              <span class="text-xs font-semibold text-[#46634D]">✓ Confirmed</span>
+              <p class="text-[11px] text-[#796A60] mt-1">23 Nov · 13:15</p>
+            </div>
+            <!-- Step 3 -->
+            <div class="bg-[#FAF7F2] border border-[#46634D] p-3 rounded-xl">
+              <span class="text-xs font-semibold text-[#46634D]">✓ Shipped</span>
+              <p class="text-[11px] text-[#796A60] mt-1">25 Nov · 09:10</p>
+            </div>
+            <!-- Step 4 -->
+            <div class="bg-white border border-[#E8DFD5] p-3 rounded-xl opacity-75">
+              <span class="text-xs font-semibold text-[#34251F]">○ Out for delivery</span>
+              <p class="text-[11px] text-[#796A60] mt-1">Expected 28 Nov</p>
+            </div>
+            <!-- Step 5 -->
+            <div class="bg-white border border-[#E8DFD5] p-3 rounded-xl opacity-50">
+              <span class="text-xs font-semibold text-[#796A60]">○ Delivered</span>
+              <p class="text-[11px] text-[#796A60] mt-1">Pending arrival</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Order Items -->
+          <div class="lg:col-span-8 space-y-4">
+            <h3 class="font-serif text-xl text-[#34251F]">Items in this shipment (2)</h3>
+            
+            <div class="bg-white p-4 sm:p-5 rounded-xl border border-[#E8DFD5] flex items-center justify-between gap-4">
+              <div class="flex items-center space-x-4">
+                <img src="assets/pottery-vase.png" class="w-16 h-16 object-cover rounded-lg border border-[#E8DFD5]">
+                <div>
+                  <p class="font-serif text-base text-[#34251F]">Indigo bloom vase</p>
+                  <p class="text-xs text-[#796A60]">Meera Devi · Rajasthan</p>
+                  <p class="text-xs text-[#796A60] mt-1">Qty: 1</p>
+                </div>
+              </div>
+              <p class="font-semibold text-sm text-[#34251F]">₹1,850</p>
+            </div>
+
+            <div class="bg-white p-4 sm:p-5 rounded-xl border border-[#E8DFD5] flex items-center justify-between gap-4">
+              <div class="flex items-center space-x-4">
+                <img src="assets/handloom-stole.png" class="w-16 h-16 object-cover rounded-lg border border-[#E8DFD5]">
+                <div>
+                  <p class="font-serif text-base text-[#34251F]">Kutch ajrakh stole</p>
+                  <p class="text-xs text-[#796A60]">Rukmini Vankar · Gujarat</p>
+                  <p class="text-xs text-[#796A60] mt-1">Qty: 1</p>
+                </div>
+              </div>
+              <p class="font-semibold text-sm text-[#34251F]">₹2,400</p>
+            </div>
+          </div>
+
+          <!-- Delivery Address & Payment Summary -->
+          <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-4">
+            <h3 class="font-serif text-xl text-[#34251F]">Delivery to</h3>
+            
+            <div class="text-xs text-[#796A60] space-y-1">
+              <p class="font-semibold text-[#34251F]">Priya Menon</p>
+              <p>42, Sampige Road, Malleswaram</p>
+              <p>Bengaluru, Karnataka 560003</p>
+              <p>Phone: +91 98765 43210</p>
+            </div>
+
+            <div class="border-t border-[#E8DFD5] pt-3 text-xs space-y-1">
+              <p class="text-[#796A60]">Payment status: <span class="font-medium text-[#46634D]">Paid via UPI</span></p>
+              <p class="text-[#796A60]">Total amount: <span class="font-semibold text-[#34251F]">₹4,250</span></p>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="showToast('Invoice PDF downloaded')" class="w-full bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] text-xs font-medium py-2.5 rounded-lg transition">
+                Download Invoice
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 10: REVIEWS & ENQUIRIES -->
+    <!-- ========================================== -->
+    <section id="view-reviews" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-8">
+          <nav class="text-xs text-[#796A60] mb-2">
+            <span class="cursor-pointer hover:underline" onclick="switchView('discover')">Home</span> / 
+            <span class="text-[#34251F] font-medium">Reviews & Enquiries</span>
+          </nav>
+          <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">Good conversations make better craft.</h1>
+          <p class="text-xs sm:text-sm text-[#796A60] mt-1">Reviews, artisan enquiries and order support, in one place.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          
+          <!-- Column 1: Write a Review -->
+          <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-4">
+            <h3 class="font-serif text-2xl text-[#34251F]">Share your experience</h3>
+            
+            <div class="flex items-center space-x-4 bg-[#FAF7F2] p-3 rounded-xl border border-[#E8DFD5]">
+              <img src="assets/pottery-vase.png" class="w-14 h-14 object-cover rounded-lg">
+              <div>
+                <p class="font-serif text-sm text-[#34251F]">Indigo bloom vase</p>
+                <p class="text-[11px] text-[#46634D]">Order KS-2026-1001 · Delivered</p>
+              </div>
+            </div>
+
+            <form onsubmit="handleSubmitReview(event)" class="space-y-4 text-xs">
+              <div>
+                <label class="block text-[#796A60] mb-1 font-medium">Your rating</label>
+                <div class="flex space-x-2 text-2xl cursor-pointer" id="starRatingContainer">
+                  <span onclick="setRating(1)" class="star text-[#A64B32]">★</span>
+                  <span onclick="setRating(2)" class="star text-[#A64B32]">★</span>
+                  <span onclick="setRating(3)" class="star text-[#A64B32]">★</span>
+                  <span onclick="setRating(4)" class="star text-[#A64B32]">★</span>
+                  <span onclick="setRating(5)" class="star text-[#A64B32]">★</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[#796A60] mb-1 font-medium">Review title</label>
+                <input type="text" id="reviewTitle" required value="Beautifully made, thoughtfully packed" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              </div>
+
+              <div>
+                <label class="block text-[#796A60] mb-1 font-medium">Your review</label>
+                <textarea id="reviewBody" rows="4" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg p-3 text-[#34251F] focus:outline-none focus:border-[#A64B32]">The blue floral details look even better in person. The weight feels substantial and genuine.</textarea>
+              </div>
+
+              <p class="text-[11px] text-[#796A60]">
+                Your name will appear as <span class="font-medium text-[#34251F]">Aarav Sharma</span>. Only verified buyers may submit feedback.
+              </p>
+
+              <button type="submit" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium text-xs px-6 py-3 rounded-lg shadow transition active:scale-95">
+                Submit verified review
+              </button>
+            </form>
+          </div>
+
+          <!-- Column 2: Live Artisan Conversation -->
+          <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-4 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-start mb-2">
+                <div>
+                  <h3 class="font-serif text-2xl text-[#34251F]">Ask Meera Devi</h3>
+                  <p class="text-xs text-[#796A60]">Pottery · Usually replies within 1–2 hours</p>
+                </div>
+                <span class="inline-block w-2.5 h-2.5 bg-[#46634D] rounded-full animate-ping"></span>
+              </div>
+
+              <!-- Message History Box -->
+              <div id="artisanChatBox" class="space-y-3 bg-[#FAF7F2] p-4 rounded-xl border border-[#E8DFD5] max-h-80 overflow-y-auto mt-4">
+                
+                <!-- Customer Message -->
+                <div class="bg-white p-3.5 rounded-xl border border-[#E8DFD5] text-xs space-y-1 shadow-sm ml-6">
+                  <div class="flex justify-between text-[11px] text-[#796A60]">
+                    <span class="font-semibold text-[#A64B32]">Priya Menon</span>
+                    <span>24 Nov, 11:20</span>
+                  </div>
+                  <p class="text-[#34251F]">Could you make the indigo vase in a slightly taller 25 cm size for our dining credenza?</p>
+                </div>
+
+                <!-- Artisan Reply -->
+                <div class="bg-[#EDE2D3]/60 p-3.5 rounded-xl border border-[#E8DFD5] text-xs space-y-1 shadow-sm mr-6">
+                  <div class="flex justify-between text-[11px] text-[#796A60]">
+                    <span class="font-semibold text-[#34251F]">Meera Devi (Artisan)</span>
+                    <span>24 Nov, 16:05</span>
+                  </div>
+                  <p class="text-[#34251F]">Namaste Priya! Yes, I can make a 25 cm version. It would take about 4 extra days for drying and high-temperature kiln firing. Would you like me to reserve a batch spot?</p>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Chat Input Box -->
+            <form onsubmit="handleSendArtisanMessage(event)" class="mt-4 space-y-3 text-xs">
+              <label class="block text-[#796A60] font-medium">Your message</label>
+              <div class="flex gap-2">
+                <input type="text" id="chatMessageInput" placeholder="Type your question for the maker..." required class="flex-1 bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+                <button type="submit" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium px-5 py-2.5 rounded-lg transition active:scale-95">
+                  Send
+                </button>
+              </div>
+              <p class="text-[11px] text-[#796A60]">Need order help instead? <a href="javascript:void(0)" onclick="showToast('Support ticket raised (#9402)')" class="text-[#A64B32] underline">Raise a support ticket</a></p>
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 11: ARTISAN PORTAL (MEERA DEVI STUDIO) -->
+    <!-- ========================================== -->
+    <section id="view-artisan-portal" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Header from Figma -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-[#E8DFD5] mb-6 gap-3">
+          <div>
+            <div id="artisanStudioLabel" class="text-[11px] font-semibold text-[#A64B32] tracking-wider uppercase">ARTISAN PORTAL / Meera Devi Studio</div>
+            <h1 id="artisanStudioGreeting" class="font-serif text-3xl sm:text-4xl text-[#34251F]">Namaste, Meera.</h1>
+            <p class="text-xs text-[#796A60] mt-0.5">Manage listings, voice-upload crafts, and download QR Craft Passports.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="artisanSelector" onchange="switchActiveArtisan(this.value)" class="bg-white border border-[#E8DFD5] rounded-lg px-3 py-2 text-xs text-[#34251F] focus:outline-none focus:border-[#A64B32]">
+              <option value="meera">Meera Devi (Pottery)</option>
+              <option value="rukmini">Rukmini Vankar (Handloom)</option>
+              <option value="ananya">Ananya Das (Jamdani)</option>
+              <option value="bina">Bina Basumatary (Bamboo)</option>
+              <option value="yusuf">Yusuf Mir (Wooden crafts)</option>
+              <option value="ravi">Ravi Gowda (Channapatna)</option>
+              <option value="savitri">Savitri Sahu (Jewellery)</option>
+              <option value="lakshmi">Lakshmi Narayanan (Silver)</option>
+              <option value="kavita">Kavita Jha (Madhubani)</option>
+              <option value="prakash">Prakash Mohapatra (Pattachitra)</option>
+            </select>
+            <button onclick="openVoiceAssistantModal('voice')" class="bg-[#46634D] hover:bg-[#38513e] text-white text-xs font-medium px-4 py-2.5 rounded-lg transition shadow flex items-center space-x-1.5">
+              <span>🎙️</span>
+              <span>Voice Upload & Price</span>
+            </button>
+            <button onclick="openVoiceAssistantModal('camera')" class="bg-[#34251F] hover:bg-[#231915] text-white text-xs font-medium px-4 py-2.5 rounded-lg transition shadow flex items-center space-x-1.5">
+              <span>📷</span>
+              <span>Photo AI Suggest</span>
+            </button>
+            <button onclick="openAddProductModal()" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-medium px-4 py-2.5 rounded-lg transition shadow">
+              + Add new craft
+            </button>
+            <button onclick="switchView('discover')" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] text-xs font-medium px-3.5 py-2.5 rounded-lg transition">
+              View live store ↗
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Stat Cards from Figma -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Sales · active orders</span>
+            <p class="font-serif text-3xl font-bold text-[#34251F] mt-1">₹4,480</p>
+            <p class="text-[11px] text-[#46634D] mt-1 font-medium">Your share of 3 orders</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Orders to manage</span>
+            <p class="font-serif text-3xl font-bold text-[#A64B32] mt-1">2</p>
+            <p class="text-[11px] text-[#796A60] mt-1">1 processing · 1 shipped</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Published products</span>
+            <p class="font-serif text-3xl font-bold text-[#34251F] mt-1" id="artisanProductsCount">5</p>
+            <p class="text-[11px] text-[#796A60] mt-1">Across pottery collection</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Unanswered enquiries</span>
+            <p class="font-serif text-3xl font-bold text-[#46634D] mt-1">1</p>
+            <p class="text-[11px] text-[#796A60] mt-1">Priya is waiting for reply</p>
+          </div>
+        </div>
+
+        <!-- Charts and Reminders -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+          
+          <!-- Sales by Order Bar Chart (Figma Node 2:1379) -->
+          <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-4">
+            <div class="flex justify-between items-baseline">
+              <div>
+                <h3 class="font-serif text-xl text-[#34251F]">Every order tells a story</h3>
+                <p class="text-xs text-[#796A60]">Your earnings before platform fees · non-cancelled orders</p>
+              </div>
+              <span class="text-xs text-[#46634D] font-medium">● Net Payout 94%</span>
+            </div>
+
+            <!-- CSS Bar Chart -->
+            <div class="h-44 flex items-end justify-around border-b border-[#E8DFD5] pt-4 pb-2">
+              <div class="flex flex-col items-center space-y-2">
+                <span class="text-xs font-semibold text-[#A64B32]">₹1,850</span>
+                <div class="w-16 bg-[#A64B32] rounded-t-lg transition-all" style="height: 110px;"></div>
+                <span class="text-xs text-[#796A60]">#1001</span>
+              </div>
+              <div class="flex flex-col items-center space-y-2">
+                <span class="text-xs font-semibold text-[#A64B32]">₹780</span>
+                <div class="w-16 bg-[#A64B32]/70 rounded-t-lg transition-all" style="height: 50px;"></div>
+                <span class="text-xs text-[#796A60]">#1007</span>
+              </div>
+              <div class="flex flex-col items-center space-y-2">
+                <span class="text-xs font-semibold text-[#A64B32]">₹1,850</span>
+                <div class="w-16 bg-[#A64B32] rounded-t-lg transition-all" style="height: 110px;"></div>
+                <span class="text-xs text-[#796A60]">#1015</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Studio Reminders (Figma Node 2:1391) -->
+          <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-[#E8DFD5] shadow-sm space-y-4 flex flex-col justify-between">
+            <div class="space-y-3">
+              <h3 class="font-serif text-xl text-[#34251F]">A little attention</h3>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 bg-[#FAF7F2] rounded-lg border border-[#E8DFD5] flex items-start space-x-2">
+                  <span class="text-[#A64B32] font-bold">01</span>
+                  <span>Reply to Priya Menon regarding 25 cm custom vase height</span>
+                </div>
+                <div class="p-3 bg-[#FAF7F2] rounded-lg border border-[#E8DFD5] flex items-start space-x-2">
+                  <span class="text-[#A64B32] font-bold">02</span>
+                  <span>Package sandstone chai cups for order #1007</span>
+                </div>
+                <div class="p-3 bg-[#FAF7F2] rounded-lg border border-[#E8DFD5] flex items-start space-x-2">
+                  <span class="text-[#A64B32] font-bold">03</span>
+                  <span>Amber bowl inventory low (3 units remaining)</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="showToast('All tasks updated')" class="text-xs font-semibold text-[#A64B32] hover:underline">
+              Open your studio tasks →
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Studio Inventory Table (Figma Node 2:1431) -->
+        <div class="bg-white rounded-2xl border border-[#E8DFD5] shadow-sm overflow-hidden mb-8">
+          <div class="p-6 border-b border-[#E8DFD5] flex justify-between items-center">
+            <div>
+              <h3 class="font-serif text-xl text-[#34251F]">Studio inventory & listings</h3>
+              <p class="text-xs text-[#796A60]">Manage units, pricing and active status</p>
+            </div>
+            <span id="artisanInventoryCountText" class="text-xs text-[#796A60]">Showing 5 pieces</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#FAF7F2] text-[#796A60] font-semibold border-b border-[#E8DFD5]">
+                <tr>
+                  <th class="p-4">PRODUCT</th>
+                  <th class="p-4">PRICE</th>
+                  <th class="p-4">STOCK</th>
+                  <th class="p-4">STATUS</th>
+                  <th class="p-4 text-right">ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="artisanInventoryTable" class="divide-y divide-[#E8DFD5]">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 12: ADMIN PORTAL -->
+    <!-- ========================================== -->
+    <section id="view-admin-portal" class="view-panel hidden fade-in py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-[#E8DFD5] mb-6 gap-3">
+          <div>
+            <div class="text-[11px] font-semibold text-[#A64B32] tracking-wider uppercase">ADMIN PORTAL / KalaSetu Operations</div>
+            <h1 class="font-serif text-3xl sm:text-4xl text-[#34251F]">Marketplace Overview</h1>
+            <p class="text-xs text-[#796A60] mt-0.5">Platform governance, approvals & demo telemetry</p>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="showToast('Platform report exported')" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-medium px-4 py-2 rounded-lg transition">
+              Export summary
+            </button>
+            <button onclick="switchView('discover')" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] text-xs font-medium px-4 py-2 rounded-lg transition">
+              Customer store
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Gross Merchandise Value</span>
+            <p class="font-serif text-2xl font-bold text-[#34251F] mt-1">₹68,450</p>
+            <p class="text-[11px] text-[#46634D] mt-1">15 demo transactions</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Active Artisans</span>
+            <p class="font-serif text-2xl font-bold text-[#34251F] mt-1">10</p>
+            <p class="text-[11px] text-[#46634D] mt-1">100% verified KYC</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Craft Objects Listed</span>
+            <p class="font-serif text-2xl font-bold text-[#34251F] mt-1">30</p>
+            <p class="text-[11px] text-[#796A60] mt-1">6 regional craft clusters</p>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-[#E8DFD5] shadow-sm">
+            <span class="text-xs text-[#796A60]">Pending Approvals</span>
+            <p class="font-serif text-2xl font-bold text-[#A64B32] mt-1" id="pendingApprovalsCount">2</p>
+            <p class="text-[11px] text-[#796A60] mt-1">Applications awaiting review</p>
+          </div>
+        </div>
+
+        <!-- Admin Tables: Artisans & Orders -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
+          <!-- Pending Artisan Approvals -->
+          <div class="bg-white rounded-2xl border border-[#E8DFD5] p-6 shadow-sm space-y-4">
+            <h3 class="font-serif text-xl text-[#34251F]">Artisan applications</h3>
+            
+            <div class="space-y-3 text-xs" id="adminApplicationsList">
+              <div class="p-4 bg-[#FAF7F2] rounded-xl border border-[#E8DFD5] flex items-center justify-between">
+                <div>
+                  <p class="font-semibold text-[#34251F]">Gopal Karmakar</p>
+                  <p class="text-[#796A60]">Terracotta craft · Bankura, West Bengal</p>
+                </div>
+                <div class="flex space-x-2">
+                  <button onclick="approveArtisan(this)" class="bg-[#46634D] hover:bg-[#38513e] text-white px-3 py-1.5 rounded text-[11px] font-medium transition">Approve</button>
+                  <button onclick="rejectArtisan(this)" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] px-2.5 py-1.5 rounded text-[11px] transition">Reject</button>
+                </div>
+              </div>
+
+              <div class="p-4 bg-[#FAF7F2] rounded-xl border border-[#E8DFD5] flex items-center justify-between">
+                <div>
+                  <p class="font-semibold text-[#34251F]">Surinder Kaur</p>
+                  <p class="text-[#796A60]">Phulkari embroidery · Patiala, Punjab</p>
+                </div>
+                <div class="flex space-x-2">
+                  <button onclick="approveArtisan(this)" class="bg-[#46634D] hover:bg-[#38513e] text-white px-3 py-1.5 rounded text-[11px] font-medium transition">Approve</button>
+                  <button onclick="rejectArtisan(this)" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] px-2.5 py-1.5 rounded text-[11px] transition">Reject</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Telemetry Directory -->
+          <div class="bg-white rounded-2xl border border-[#E8DFD5] p-6 shadow-sm space-y-4">
+            <h3 class="font-serif text-xl text-[#34251F]">Demo customer directory (15)</h3>
+            <div class="space-y-2 text-xs max-h-72 overflow-y-auto pr-1">
+              <div class="flex justify-between items-center py-2 border-b border-[#E8DFD5]">
+                <span>Priya Menon · Bengaluru</span>
+                <span class="text-[#46634D] font-medium">3 orders · ₹6,100</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-[#E8DFD5]">
+                <span>Aarav Sharma · New Delhi</span>
+                <span class="text-[#46634D] font-medium">2 orders · ₹3,700</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-[#E8DFD5]">
+                <span>Aditya Singh · Mumbai</span>
+                <span class="text-[#46634D] font-medium">1 order · ₹780</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-[#E8DFD5]">
+                <span>Sneha Kulkarni · Pune</span>
+                <span class="text-[#46634D] font-medium">4 orders · ₹8,950</span>
+              </div>
+              <div class="flex justify-between items-center py-2 border-b border-[#E8DFD5]">
+                <span>Rohan Varma · Kochi</span>
+                <span class="text-[#46634D] font-medium">2 orders · ₹4,200</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 13: PUBLIC DIGITAL CRAFT PASSPORT PAGE -->
+    <!-- ========================================== -->
+    <section id="view-craft-passport" class="view-panel hidden fade-in py-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Top Authenticity Header Banner -->
+        <div class="bg-[#34251F] text-[#FAF7F2] rounded-2xl p-6 sm:p-8 shadow-lg border border-[#433129] flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div class="space-y-2">
+            <div class="inline-flex items-center space-x-2 bg-[#46634D] text-white text-[11px] font-semibold px-3 py-1 rounded-full">
+              <span>✓</span>
+              <span id="passportGiStatus">Verified Handmade • Indian Heritage Craft</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-4xl text-[#F3EADB]">Digital Craft Passport</h1>
+            <p class="text-xs text-[#D8C5B6]">Authentic provenance record connecting rural artisan heritage directly to your home.</p>
+          </div>
+
+          <div class="bg-[#433129] rounded-xl p-4 text-xs space-y-1.5 min-w-[240px] border border-[#5a4339]">
+            <div class="flex justify-between gap-4">
+              <span class="text-[#CCB8A7]">Passport ID</span>
+              <span id="passportBadgeId" class="font-mono font-semibold text-[#F3EADB]">KSP-2026-0001</span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-[#CCB8A7]">Auth Signature</span>
+              <span id="passportAuthHash" class="font-mono text-[#D8C5B6]">KS-AUTH-000000</span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-[#CCB8A7]">Issued On</span>
+              <span id="passportIssuedDate" class="text-[#F3EADB]">17 Dec 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Passport Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Left: Craft Image & Provenance Details -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white rounded-2xl border border-[#E8DFD5] overflow-hidden shadow-sm">
+              <div class="aspect-[4/3] bg-[#FAF7F2] relative">
+                <img id="passportImg" src="assets/pottery-vase.png" alt="Craft Passport" class="w-full h-full object-cover">
+                <span id="passportCategory" class="absolute top-4 left-4 bg-[#34251F]/85 text-white text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded">Pottery</span>
+              </div>
+              <div class="p-6 sm:p-8 space-y-4">
+                <div class="flex flex-wrap justify-between items-start gap-2">
+                  <div>
+                    <p id="passportOrigin" class="text-xs font-semibold text-[#A64B32] uppercase tracking-wider">Jaipur, Rajasthan, India</p>
+                    <h2 id="passportTitle" class="font-serif text-3xl text-[#34251F] mt-1">Indigo bloom vase</h2>
+                  </div>
+                  <div class="text-right">
+                    <p id="passportPrice" class="font-serif text-2xl font-bold text-[#34251F]">₹1,850</p>
+                    <p id="passportRating" class="text-xs text-[#46634D] font-semibold">★ 4.9 Verified Craft</p>
+                  </div>
+                </div>
+
+                <p id="passportDesc" class="text-sm text-[#796A60] leading-relaxed">
+                  Wheel-thrown stoneware with hand-painted indigo florals.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E8DFD5] text-xs">
+                  <div class="bg-[#FAF7F2] p-4 rounded-xl border border-[#E8DFD5]">
+                    <p class="font-semibold text-[#A64B32] uppercase tracking-wider text-[10px] mb-1">Materials Used</p>
+                    <p id="passportMaterials" class="text-[#34251F] leading-relaxed"></p>
+                  </div>
+                  <div class="bg-[#FAF7F2] p-4 rounded-xl border border-[#E8DFD5]">
+                    <p class="font-semibold text-[#A64B32] uppercase tracking-wider text-[10px] mb-1">Traditional Process</p>
+                    <p id="passportProcess" class="text-[#34251F] leading-relaxed"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Artisan Card, QR Code & Buyer Actions -->
+          <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Maker Provenance Card -->
+            <div class="bg-white rounded-2xl border border-[#E8DFD5] p-6 shadow-sm space-y-4">
+              <p class="text-[11px] font-semibold text-[#A64B32] uppercase tracking-wider">Crafted By</p>
+              <div class="flex items-center space-x-4">
+                <img id="passportArtisanImg" src="assets/meera-studio.png" alt="Artisan" class="w-16 h-16 rounded-xl object-cover border border-[#E8DFD5]">
+                <div>
+                  <h3 id="passportArtisanName" class="font-serif text-xl text-[#34251F]">Meera Devi</h3>
+                  <p id="passportArtisanCraft" class="text-xs text-[#46634D] font-medium">Wheel-thrown pottery · 12 yrs experience</p>
+                </div>
+              </div>
+              <p id="passportArtisanBio" class="text-xs text-[#796A60] leading-relaxed"></p>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button id="passportAddToBagBtn" class="flex-1 bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-medium py-3 px-4 rounded-lg shadow transition">
+                  + Add Craft to Bag
+                </button>
+                <button id="passportViewProductBtn" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] text-xs font-medium py-3 px-4 rounded-lg transition">
+                  Product Page
+                </button>
+              </div>
+            </div>
+
+            <!-- Scannable QR Card -->
+            <div class="bg-white rounded-2xl border border-[#E8DFD5] p-6 shadow-sm flex flex-col sm:flex-row items-center gap-5">
+              <div class="p-2 bg-white border border-[#E8DFD5] rounded-xl shrink-0">
+                <canvas id="passportPublicQrCanvas" width="150" height="150"></canvas>
+              </div>
+              <div class="space-y-2 text-xs text-center sm:text-left">
+                <p class="font-serif text-lg text-[#34251F]">Share or Print Passport</p>
+                <p class="text-[#796A60]">Scan with any smartphone camera to verify authenticity and support the maker directly.</p>
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                  <button id="passportPageDownloadQrBtn" class="bg-[#FAF7F2] hover:bg-[#EEE5D9] border border-[#E8DFD5] text-[#34251F] px-3 py-1.5 rounded-lg font-medium transition">
+                    Download QR PNG
+                  </button>
+                  <button id="passportPageDownloadLabelBtn" class="bg-[#FAF7F2] hover:bg-[#EEE5D9] border border-[#E8DFD5] text-[#34251F] px-3 py-1.5 rounded-lg font-medium transition">
+                    Download Label
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="history.replaceState(null, '', window.location.pathname); switchView('discover')" class="w-full bg-[#34251F] hover:bg-[#231915] text-[#FAF7F2] text-xs font-medium py-3 rounded-xl transition">
+              ← Explore Full KalaSetu Marketplace
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Product Modal (Artisan Portal) -->
+  <div id="addProductModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E8DFD5] max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-serif text-2xl text-[#34251F]">Add new handcrafted creation</h3>
+        <button onclick="closeAddProductModal()" class="text-[#796A60] hover:text-[#34251F] text-lg">✕</button>
+      </div>
+
+      <form onsubmit="handleCreateProduct(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Product title</label>
+          <input type="text" id="newProdTitle" required placeholder="e.g. Terracotta tea tumblers" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Category</label>
+            <select id="newProdCategory" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+              <option value="Pottery">Pottery</option>
+              <option value="Handloom">Handloom</option>
+              <option value="Bamboo">Bamboo</option>
+              <option value="Wooden crafts">Wooden crafts</option>
+              <option value="Jewellery">Jewellery</option>
+              <option value="Traditional art">Traditional art</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Price (₹)</label>
+            <input type="number" id="newProdPrice" required placeholder="1250" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Units in stock</label>
+          <input type="number" id="newProdStock" required value="10" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+        </div>
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Craft story / Description</label>
+          <textarea id="newProdDesc" rows="3" required placeholder="Explain clay, dyes, or tools used..." class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg p-3 text-[#34251F]"></textarea>
+        </div>
+        <div class="flex justify-end space-x-3 pt-2">
+          <button type="button" onclick="closeAddProductModal()" class="px-4 py-2.5 bg-[#EEE5D9] text-[#34251F] rounded-lg">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium rounded-lg shadow">Publish to catalog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer (Figma Node 2:20) -->
+  <footer class="bg-[#34251F] text-[#D8C5B6] mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+        
+        <!-- Brand column -->
+        <div class="md:col-span-4 space-y-3">
+          <div class="font-serif text-3xl text-[#F3EADB] font-normal cursor-pointer" onclick="switchView('discover')">KalaSetu</div>
+          <p class="text-sm text-[#D8C5B6]">Crafted by Hands. Inspired by Heritage.</p>
+          <p class="text-xs text-[#CCB8A7] leading-relaxed max-w-sm">
+            Empowering 10+ artisan clusters across India through conscious trade and direct human connection.
+          </p>
+        </div>
+
+        <!-- Links: Discover -->
+        <div class="md:col-span-2 space-y-3">
+          <p class="font-semibold text-sm text-[#FFF7ED]">Discover</p>
+          <ul class="space-y-2 text-xs">
+            <li><a href="javascript:void(0)" onclick="switchView('catalog')" class="hover:text-white transition">Shop all crafts</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('artisans')" class="hover:text-white transition">Meet our artisans</a></li>
+            <li><a href="javascript:void(0)" onclick="openArtisanStory('meera')" class="hover:text-white transition">Our story</a></li>
+          </ul>
+        </div>
+
+        <!-- Links: Help -->
+        <div class="md:col-span-3 space-y-3">
+          <p class="font-semibold text-sm text-[#FFF7ED]">Here to help</p>
+          <ul class="space-y-2 text-xs">
+            <li><a href="javascript:void(0)" onclick="switchView('orders')" class="hover:text-white transition">Track your order</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('reviews')" class="hover:text-white transition">Ask an artisan</a></li>
+            <li><a href="javascript:void(0)" onclick="showToast('Contact: hello@kalasetu.in')" class="hover:text-white transition">Contact KalaSetu</a></li>
+          </ul>
+        </div>
+
+        <!-- Links: For Makers -->
+        <div class="md:col-span-3 space-y-3">
+          <p class="font-semibold text-sm text-[#FFF7ED]">For makers</p>
+          <ul class="space-y-2 text-xs">
+            <li><a href="javascript:void(0)" onclick="switchView('artisan-portal')" class="hover:text-white transition">Artisan portal</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('admin-portal')" class="hover:text-white transition">Admin portal</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('artisan-portal')" class="hover:text-white transition">Become an artisan</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Bottom Disclosure -->
+      <div class="border-t border-[#433129] mt-12 pt-6 text-[11px] text-[#CCB8A7] flex flex-col sm:flex-row justify-between items-center gap-2">
+        <p>© 2026 KalaSetu. A concept marketplace. All names, images and records are fictional DEMO DATA.</p>
+        <p class="font-mono text-[10px]">Built with precision matching Figma prototype</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Edit Product Modal (Preserves Immutable Passport & QR) -->
+  <div id="editProductModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E8DFD5] max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 class="font-serif text-2xl text-[#34251F]">Edit handcrafted creation</h3>
+          <p id="editProdPassportBadge" class="text-[11px] font-mono text-[#46634D] mt-0.5">Passport ID preserved</p>
+        </div>
+        <button onclick="closeEditProductModal()" class="text-[#796A60] hover:text-[#34251F] text-lg">✕</button>
+      </div>
+
+      <form onsubmit="handleEditProductSubmit(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="editProdId">
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Product title</label>
+          <input type="text" id="editProdTitle" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Category</label>
+            <select id="editProdCategory" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+              <option value="Pottery">Pottery</option>
+              <option value="Handloom">Handloom</option>
+              <option value="Bamboo">Bamboo</option>
+              <option value="Wooden crafts">Wooden crafts</option>
+              <option value="Jewellery">Jewellery</option>
+              <option value="Traditional art">Traditional art</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Price (₹)</label>
+            <input type="number" id="editProdPrice" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Units in stock</label>
+          <input type="number" id="editProdStock" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-[#34251F]">
+        </div>
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Craft story / Description</label>
+          <textarea id="editProdDesc" rows="3" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg p-3 text-[#34251F]"></textarea>
+        </div>
+        <div class="flex justify-end space-x-3 pt-2">
+          <button type="button" onclick="closeEditProductModal()" class="px-4 py-2.5 bg-[#EEE5D9] text-[#34251F] rounded-lg">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 bg-[#A64B32] hover:bg-[#8C3D27] text-white font-medium rounded-lg shadow">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Craft Passport QR & Printable Label Modal -->
+  <div id="passportQrModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E8DFD5] max-w-xl w-full p-6 sm:p-8 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#46634D]">Digital Craft Passport</span>
+          <h3 id="qrModalProductName" class="font-serif text-2xl text-[#34251F]">Product Name</h3>
+          <p id="qrModalArtisan" class="text-xs text-[#796A60]">Artisan · State · Price</p>
+        </div>
+        <button onclick="closePassportQrModal()" class="text-[#796A60] hover:text-[#34251F] text-lg">✕</button>
+      </div>
+
+      <div class="bg-[#FAF7F2] rounded-2xl border border-[#E8DFD5] p-6 flex flex-col sm:flex-row items-center gap-6">
+        <div class="bg-white p-3 rounded-xl border border-[#E8DFD5] shadow-sm shrink-0">
+          <canvas id="passportQrCanvas" width="260" height="260"></canvas>
+        </div>
+        <div class="space-y-3 text-xs flex-1">
+          <div>
+            <p class="text-[#796A60]">Unique Passport ID</p>
+            <p id="qrModalPassportId" class="font-mono font-bold text-sm text-[#34251F]">KSP-2026-0001</p>
+          </div>
+          <div>
+            <p class="text-[#796A60] mb-1">Public Passport Link (embedded in QR)</p>
+            <a id="qrModalTargetUrl" href="#" onclick="event.preventDefault(); closePassportQrModal(); openCraftPassport(document.getElementById('qrModalPassportId').innerText);" class="block font-mono text-[11px] text-[#A64B32] underline break-all">http://localhost:8080/?passport=...</a>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="downloadPassportQrPng()" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white px-3.5 py-2 rounded-lg font-medium transition">
+              Download QR PNG
+            </button>
+            <button onclick="downloadPrintablePassportLabel()" class="bg-[#46634D] hover:bg-[#38513e] text-white px-3.5 py-2 rounded-lg font-medium transition">
+              Download Printable Label
+            </button>
+            <button onclick="printPassportLabel()" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] px-3 py-2 rounded-lg font-medium transition">
+              Print Label
+            </button>
+            <button onclick="copyPassportLink()" class="bg-white border border-[#E8DFD5] hover:border-[#A64B32] text-[#34251F] px-3 py-2 rounded-lg font-medium transition">
+              Copy Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smartphone Camera Scanning Base URL Helper -->
+      <div class="bg-[#FAF7F2] rounded-xl border border-[#E8DFD5] p-4 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-semibold text-[#34251F]">Smartphone Camera Scan URL</span>
+          <button id="useLanIpBtn" onclick="applyLanIpToQr()" class="hidden text-[11px] font-semibold text-[#46634D] hover:underline"></button>
+        </div>
+        <p class="text-[11px] text-[#796A60]">Phones cannot reach "localhost". To scan with a phone on the same Wi-Fi, use your computer's LAN IP (or deployed URL):</p>
+        <div class="flex gap-2">
+          <input type="text" id="qrBaseUrlInput" placeholder="http://192.168.x.x:8080" class="flex-1 bg-white border border-[#E8DFD5] rounded-lg px-3 py-1.5 text-xs font-mono text-[#34251F]">
+          <button onclick="applyQrBaseUrl()" class="bg-[#34251F] text-white px-3.5 py-1.5 rounded-lg font-medium">Update QR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Lingual Voice-Guided AI Product Registration & Price Fixing Modal -->
+  <div id="voiceAssistantModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E8DFD5] max-w-2xl w-full p-6 sm:p-8 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      
+      <!-- Header -->
+      <div class="flex justify-between items-start border-b border-[#E8DFD5] pb-4">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#46634D]">KalaSetu Saathi • Voice AI Assistant</span>
+          <h3 class="font-serif text-2xl text-[#34251F]">Speak in Your Language to Register & Price Craft</h3>
+        </div>
+        <button onclick="closeVoiceAssistantModal()" class="text-[#796A60] hover:text-[#34251F] text-lg">✕</button>
+      </div>
+
+      <!-- Language Selector Bar (6 Regional Languages) -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-semibold text-[#796A60] uppercase tracking-wider">Select Language / भाषा चुनें / భాష ఎంచుకోండి</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="selectVoiceLanguage('en')" data-lang="en" class="voice-lang-btn">English (India)</button>
+          <button onclick="selectVoiceLanguage('hi')" data-lang="hi" class="voice-lang-btn">हिन्दी (Hindi)</button>
+          <button onclick="selectVoiceLanguage('te')" data-lang="te" class="voice-lang-btn">తెలుగు (Telugu)</button>
+          <button onclick="selectVoiceLanguage('kn')" data-lang="kn" class="voice-lang-btn">ಕನ್ನಡ (Kannada)</button>
+          <button onclick="selectVoiceLanguage('ta')" data-lang="ta" class="voice-lang-btn">தமிழ் (Tamil)</button>
+          <button onclick="selectVoiceLanguage('ml')" data-lang="ml" class="voice-lang-btn">മലയാളം (Malayalam)</button>
+        </div>
+      </div>
+
+      <!-- Step Progress Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="voiceStepPill-1">1. Describe Craft</span>
+        <span class="text-[#D8C5B6]">→</span>
+        <span id="voiceStepPill-2">2. Fix Price by Voice</span>
+        <span class="text-[#D8C5B6]">→</span>
+        <span id="voiceStepPill-3">3. Review</span>
+        <span class="text-[#D8C5B6]">→</span>
+        <span id="voiceStepPill-4">4. QR Passport</span>
+      </div>
+
+      <!-- STEP 1: Describe Craft OR Snap Product Photo -->
+      <div id="voiceStepPanel-1" class="space-y-4">
+        <div class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p id="voiceStepPromptText" class="text-sm font-medium text-[#34251F]">Namaste! Tell me about the craft you want to sell today, or snap a photo.</p>
+          <button type="button" onclick="togglePhotoAnalyzerPanel()" class="shrink-0 bg-[#34251F] hover:bg-[#231915] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition flex items-center space-x-1.5">
+            <span>📷</span>
+            <span>Snap / Upload Photo AI</span>
+          </button>
+        </div>
+
+        <!-- Photo / Camera AI Name & Price Suggestion Panel -->
+        <div id="voicePhotoAiPanel" class="hidden bg-[#FAF7F2] border border-[#A64B32]/30 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-[#A64B32] uppercase tracking-wider">AI Photo Craft Advisor</p>
+              <p class="text-[11px] text-[#796A60]">Take a picture or upload a craft photo for instant product name, category & price suggestions.</p>
+            </div>
+            <button type="button" onclick="togglePhotoAnalyzerPanel(false)" class="text-xs text-[#796A60] hover:text-[#34251F]">Hide ✕</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="startLiveCamera()" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition">
+              📸 Open Camera
+            </button>
+            <label class="bg-white border border-[#E8DFD5] hover:border-[#A64B32] text-[#34251F] text-xs font-medium px-3.5 py-2 rounded-lg cursor-pointer transition">
+              🖼️ Upload / Snap File
+              <input id="photoUploadInput" type="file" accept="image/*" capture="environment" onchange="handleCraftPhotoUpload(event)" class="hidden">
+            </label>
+          </div>
+
+          <!-- Live Webcam / Phone Camera Preview -->
+          <div id="liveCameraContainer" class="hidden space-y-2">
+            <video id="liveCameraVideo" autoplay playsinline class="w-full max-h-56 object-cover rounded-xl border border-[#E8DFD5] bg-black"></video>
+            <div class="flex gap-2">
+              <button type="button" onclick="captureLiveCameraPhoto()" class="flex-1 bg-[#46634D] hover:bg-[#38513e] text-white text-xs font-semibold py-2 rounded-lg">
+                Capture Photo & Analyze
+              </button>
+              <button type="button" onclick="stopCameraStream()" class="px-3 py-2 bg-[#EEE5D9] text-[#34251F] text-xs rounded-lg">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Photo Analysis Results -->
+          <div id="photoAiResultsBox" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-4 pt-2 border-t border-[#E8DFD5]">
+            <div class="sm:col-span-4 space-y-2">
+              <img id="photoAiPreviewImg" src="" alt="Captured craft" class="hidden w-full h-36 object-cover rounded-xl border border-[#E8DFD5]">
+              <p id="photoAiAnalyzingBadge" class="hidden text-[11px] font-medium text-[#46634D]"></p>
+            </div>
+            <div class="sm:col-span-8 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="photoAiCategoryBadge" class="px-2.5 py-0.5 rounded-full bg-[#EEE5D9] text-[#34251F] font-semibold text-[11px]"></span>
+                <span id="photoAiPriceSuggest" class="font-serif text-xl font-bold text-[#A64B32]"></span>
+              </div>
+              <p id="photoAiPriceRange" class="text-[11px] text-[#46634D] font-medium"></p>
+              <p class="text-[11px] text-[#796A60]">Materials: <span id="photoAiMaterials" class="text-[#34251F]"></span></p>
+              <p class="text-[11px] font-semibold text-[#34251F] pt-1">Click a suggested product name to apply:</p>
+              <div id="photoAiNamesList" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Optional Gemini Vision Key -->
+          <details class="text-[11px] text-[#796A60] pt-1">
+            <summary class="cursor-pointer hover:text-[#34251F]">Optional: Add Gemini Vision API Key for real-object photo recognition</summary>
+            <div class="flex gap-2 mt-2">
+              <input type="password" id="geminiVisionKeyInput" placeholder="Paste Gemini API key (saved locally in browser)" class="flex-1 bg-white border border-[#E8DFD5] rounded-lg px-3 py-1.5 text-xs text-[#34251F]">
+              <button type="button" onclick="saveOptionalGeminiKey()" class="bg-[#34251F] text-white px-3 py-1.5 rounded-lg text-xs">Save Key</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button id="voiceCraftMicBtn" onclick="startVoiceListening('craft')" class="flex-1 bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-semibold py-3 px-4 rounded-xl shadow flex items-center justify-center space-x-2 transition">
+            <span>🎙️</span><span>Start Speaking</span>
+          </button>
+          <button onclick="simulateVoiceInput('craft')" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] text-xs font-medium py-3 px-4 rounded-xl transition">
+            Try Sample Voice Demo
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-[#796A60] mb-1">Recognized Speech (or type in any language)</label>
+          <textarea id="voiceCraftTranscript" rows="3" placeholder="Speak or type e.g. 'Handcrafted terracotta water pitcher, stock 12 units'..." class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-xl p-3 text-xs text-[#34251F] focus:outline-none focus:border-[#A64B32]"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="applyCraftTranscript()" class="bg-[#34251F] hover:bg-[#231915] text-white text-xs font-medium px-6 py-2.5 rounded-lg transition">
+            Next: Fix Price by Voice →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Fix Price by Voice -->
+      <div id="voiceStepPanel-2" class="hidden space-y-4">
+        <div class="bg-[#FAF7F2] border border-[#E8DFD5] rounded-xl p-4 space-y-1">
+          <p id="voicePriceProductSummary" class="text-xs font-semibold text-[#A64B32] uppercase tracking-wider"></p>
+          <p id="voicePricePromptText" class="text-sm font-medium text-[#34251F]">Now speak the selling price in rupees.</p>
+          <p id="voicePriceGuidance" class="text-xs text-[#46634D] font-medium"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button id="voicePriceMicBtn" onclick="startVoiceListening('price')" class="flex-1 bg-[#A64B32] hover:bg-[#8C3D27] text-white text-xs font-semibold py-3 px-4 rounded-xl shadow flex items-center justify-center space-x-2 transition">
+            <span>🎙️</span><span>Speak Price</span>
+          </button>
+          <button onclick="simulateVoiceInput('price')" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] text-xs font-medium py-3 px-4 rounded-xl transition">
+            Sample Spoken Price
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+          <div>
+            <label class="block text-[11px] font-medium text-[#796A60] mb-1">Spoken Price Transcript</label>
+            <input type="text" id="voicePriceTranscript" onkeyup="if(event.key==='Enter') applySpokenPriceTranscript()" placeholder="e.g. 'सात सौ पचास रुपये' or '850 rupees'" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3.5 py-2.5 text-xs text-[#34251F]">
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-[#796A60] mb-1">Fixed Selling Price (₹)</label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="adjustVoicePrice(-50)" class="px-2.5 py-2 bg-[#EEE5D9] rounded-lg text-xs font-bold">-50</button>
+              <input type="number" id="voiceFixedPriceInput" placeholder="Speak price" class="flex-1 bg-white border-2 border-[#A64B32] rounded-lg px-3 py-2 text-base font-bold text-[#34251F] text-center">
+              <button type="button" onclick="adjustVoicePrice(50)" class="px-2.5 py-2 bg-[#EEE5D9] rounded-lg text-xs font-bold">+50</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="voicePriceDetectedBadge" class="hidden text-xs font-semibold text-[#46634D] bg-[#46634D]/10 px-3 py-2 rounded-lg"></div>
+
+        <div class="flex justify-between pt-2">
+          <button onclick="voiceState.step = 1; renderVoiceStep();" class="px-4 py-2 bg-[#EEE5D9] text-[#34251F] text-xs rounded-lg">← Back</button>
+          <button onclick="confirmVoicePriceAndProceed()" class="bg-[#34251F] hover:bg-[#231915] text-white text-xs font-medium px-6 py-2.5 rounded-lg transition">
+            Next: Review & Publish →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Review & Publish -->
+      <form id="voiceStepPanel-3" onsubmit="publishVoiceProduct(event)" class="hidden space-y-3 text-xs">
+        <img id="voiceReviewPhotoThumb" src="" alt="Product photo" class="hidden w-full max-h-40 object-cover rounded-xl border border-[#E8DFD5]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Product Title</label>
+            <input type="text" id="voiceReviewTitle" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F]">
+          </div>
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Category</label>
+            <select id="voiceReviewCategory" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F]">
+              <option value="Pottery">Pottery</option>
+              <option value="Handloom">Handloom</option>
+              <option value="Bamboo">Bamboo</option>
+              <option value="Wooden crafts">Wooden crafts</option>
+              <option value="Jewellery">Jewellery</option>
+              <option value="Traditional art">Traditional art</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Fixed Price (₹)</label>
+            <input type="number" id="voiceReviewPrice" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 font-bold text-[#34251F]">
+          </div>
+          <div>
+            <label class="block text-[#796A60] mb-1 font-medium">Stock Units</label>
+            <input type="number" id="voiceReviewStock" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Materials Used</label>
+          <input type="text" id="voiceReviewMaterials" class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg px-3 py-2 text-[#34251F]">
+        </div>
+
+        <div>
+          <label class="block text-[#796A60] mb-1 font-medium">Craft Story / Description</label>
+          <textarea id="voiceReviewDesc" rows="2" required class="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-lg p-3 text-[#34251F]"></textarea>
+        </div>
+
+        <div class="flex justify-between pt-2">
+          <button type="button" onclick="voiceState.step = 2; renderVoiceStep();" class="px-4 py-2 bg-[#EEE5D9] text-[#34251F] rounded-lg">← Back to Price</button>
+          <button type="submit" class="px-6 py-2.5 bg-[#A64B32] hover:bg-[#8C3D27] text-white font-semibold rounded-lg shadow">
+            Publish & Generate QR Passport ✓
+          </button>
+        </div>
+      </form>
+
+      <!-- STEP 4: Success + Instant Craft Passport QR -->
+      <div id="voiceStepPanel-4" class="hidden bg-[#FAF7F2] rounded-2xl border border-[#E8DFD5] p-6 text-center space-y-4">
+        <div class="inline-flex items-center space-x-2 bg-[#46634D]/15 text-[#46634D] text-xs font-semibold px-3 py-1 rounded-full">
+          <span>✓</span><span>Product Published & Digital Craft Passport Created</span>
+        </div>
+        <h4 id="voiceSuccessTitle" class="font-serif text-2xl text-[#34251F]"></h4>
+        <p id="voiceSuccessMeta" class="text-xs text-[#796A60] font-mono"></p>
+        <div class="inline-block bg-white p-3 rounded-xl border border-[#E8DFD5] shadow-sm">
+          <canvas id="voiceSuccessQrCanvas" width="190" height="190"></canvas>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2.5 pt-2 text-xs">
+          <button onclick="openLastPublishedPassport()" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white px-4 py-2.5 rounded-lg font-medium transition">
+            Open Public Craft Passport →
+          </button>
+          <button onclick="if(voiceState.lastPublishedProduct) downloadPassportQrPng(voiceState.lastPublishedProduct.id)" class="bg-[#46634D] hover:bg-[#38513e] text-white px-4 py-2.5 rounded-lg font-medium transition">
+            Download QR PNG
+          </button>
+          <button onclick="if(voiceState.lastPublishedProduct) downloadPrintablePassportLabel(voiceState.lastPublishedProduct.id)" class="bg-[#EEE5D9] hover:bg-[#E2D6C5] text-[#34251F] px-4 py-2.5 rounded-lg font-medium transition">
+            Download Printable Label
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Siri-Style "Hey KalaSetu" Wake Overlay -->
+  <div id="siriWakeOverlay" class="fixed inset-x-0 bottom-24 z-50 hidden flex justify-center px-4 pointer-events-none">
+    <div class="pointer-events-auto bg-[#34251F]/95 backdrop-blur-xl text-[#FAF7F2] rounded-3xl border border-[#A64B32]/60 shadow-2xl max-w-md w-full p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-[#A64B32] via-[#E08A5E] to-[#46634D] flex items-center justify-center shadow-lg animate-pulse">
+            <span class="text-white text-base">🎙️</span>
+          </div>
+          <div>
+            <p class="font-serif text-base text-[#F3EADB]">KalaSetu Assistant</p>
+            <p id="siriWakeHeardText" class="text-[11px] text-[#D8C5B6]">"Hey KalaSetu"</p>
+          </div>
+        </div>
+        <button onclick="closeSiriOverlay()" class="text-[#D8C5B6] hover:text-white text-sm">✕</button>
+      </div>
+
+      <!-- Siri-style sound wave bars -->
+      <div class="flex items-center justify-center space-x-1.5 h-6">
+        <span class="w-1.5 h-3 bg-[#A64B32] rounded-full animate-bounce"></span>
+        <span class="w-1.5 h-5 bg-[#E08A5E] rounded-full animate-bounce" style="animation-delay:0.1s"></span>
+        <span class="w-1.5 h-6 bg-[#FAF7F2] rounded-full animate-bounce" style="animation-delay:0.2s"></span>
+        <span class="w-1.5 h-4 bg-[#46634D] rounded-full animate-bounce" style="animation-delay:0.3s"></span>
+        <span class="w-1.5 h-5 bg-[#A64B32] rounded-full animate-bounce" style="animation-delay:0.15s"></span>
+      </div>
+
+      <p id="siriOverlayGreeting" class="text-xs text-center text-[#F1E7DB] leading-relaxed"></p>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button onclick="siriLaunchAction('voice')" class="bg-[#A64B32] hover:bg-[#8C3D27] text-white py-2.5 px-3 rounded-xl font-medium transition">
+          🎙️ Speak Craft & Price
+        </button>
+        <button onclick="siriLaunchAction('camera')" class="bg-[#46634D] hover:bg-[#38513e] text-white py-2.5 px-3 rounded-xl font-medium transition">
+          📷 Snap Photo for AI
+        </button>
+      </div>
+      <button onclick="siriLaunchAction('artisan')" class="w-full bg-white/10 hover:bg-white/20 text-[#FAF7F2] py-2 rounded-xl text-[11px] font-medium transition">
+        Open Artisan Studio Portal →
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Siri-Like "Hey KalaSetu" Orb Dock -->
+  <div class="fixed bottom-5 right-5 z-40 flex items-center space-x-2">
+    <button id="siriWakeTogglePill" onclick="toggleWakeWordListener()" title='Toggle hands-free "Hey KalaSetu" wake word listener' class="px-3 py-1.5 rounded-full text-[11px] font-medium bg-[#34251F]/90 text-[#FAF7F2] shadow-lg border border-white/10 hover:bg-[#34251F] transition">
+      Hey KalaSetu
+    </button>
+    <button onclick="triggerSiriOverlay()" title="Tap to open KalaSetu Voice & Photo AI Assistant" class="relative w-14 h-14 rounded-full bg-gradient-to-tr from-[#A64B32] via-[#D97742] to-[#46634D] text-white shadow-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition border-2 border-[#FAF7F2]">
+      <span id="siriOrbPulseRing" class="absolute inset-0 rounded-full bg-[#A64B32] opacity-0 pointer-events-none"></span>
+      <span class="relative text-xl">🎙️</span>
+    </button>
+  </div>
+
+  <!-- Application Logic & Data -->
+  <script src="passport.js"></script>
+  <script src="voice-assistant.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

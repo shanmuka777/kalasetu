@@ -1,0 +1,40 @@
+﻿[
+    {
+        "id":  32,
+        "name":  "Handcrafts",
+        "category":  "Pottery",
+        "price":  1000,
+        "artisan":  "Meera Devi",
+        "state":  "Rajasthan",
+        "rating":  5,
+        "stock":  10,
+        "desc":  "Artisan voice listing (English): \"Handcrafts.\". Handcrafted in small batches.",
+        "materials":  "Handmade natural artisan materials",
+        "img":  "assets/pottery-vase.png",
+        "featured":  false,
+        "passportId":  "KSP-2026-0032-HAND",
+        "qrGeneratedAt":  "2026-12-16T19:53:08.382Z",
+        "authenticityHash":  "KS-AUTH-6D1B611",
+        "craftProcess":  "Hand-thrown on a traditional potter\u0027s wheel using locally sourced riverbed clay, sun-dried, and slow-fired in wood or gas kilns.",
+        "giStatus":  "Verified Handmade • Indian Heritage Craft"
+    },
+    {
+        "id":  31,
+        "name":  "Pottery",
+        "category":  "Pottery",
+        "price":  1000,
+        "artisan":  "Meera Devi",
+        "state":  "Rajasthan",
+        "rating":  5,
+        "stock":  10,
+        "desc":  "Artisan voice listing (English): \"Pottery.\". Handcrafted in small batches.",
+        "materials":  "Natural riverbed clay \u0026 mineral glaze",
+        "img":  "assets/pottery-vase.png",
+        "featured":  false,
+        "passportId":  "KSP-2026-0031-POTT",
+        "qrGeneratedAt":  "2026-12-16T19:47:41.115Z",
+        "authenticityHash":  "KS-AUTH-31054D22",
+        "craftProcess":  "Hand-thrown on a traditional potter\u0027s wheel using locally sourced riverbed clay, sun-dried, and slow-fired in wood or gas kilns.",
+        "giStatus":  "Verified Handmade • Indian Heritage Craft"
+    }
+]
